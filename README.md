@@ -9,15 +9,14 @@ These instructions will get you a copy of the project up and running on your loc
 
 ### Prerequisites
 
-This extension should work and is tested with all Magento 2.2.x versions.
-It should also work properly with 2.x.x.
+This extension should work and is tested with all Magento 2.4.x versions.
 
 ### Installing
 
 It is recommended to install this extension using composer package manager:
 
 ```
-composer require creativestyle/seo-canonical-extension
+composer require creativestyle/magesuite-seo-canonical
 ```
 
 ## License
