@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace MageSuite\SeoCanonical\Test\Service;
 
 use Magento\TestFramework\Fixture\AppArea; // phpcs:ignore
+use Magento\TestFramework\Fixture\AppIsolation; // phpcs:ignore
 use Magento\TestFramework\Fixture\Config; // phpcs:ignore
+use Magento\TestFramework\Fixture\DbIsolation; // phpcs:ignore
 
 class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
 {
@@ -36,12 +38,11 @@ class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
             $this->categoryHelperStub
         );
     }
-    /**
-     * @magentoAppArea frontend
-     * @magentoDbIsolation enabled
-     * @magentoAppIsolation enabled
-     * @magentoConfigFixture default/seo/canonical/canonical_tag_enabled 1
-     */
+
+    #[AppArea('frontend')]
+    #[DbIsolation(true)]
+    #[AppIsolation(true)]
+    #[Config('seo/canonical/canonical_tag_enabled', 1, 'store', 'default')]
     public function testItReturnsCanonicalUrl(): void
     {
         $this->itReturnsCanonicalUrl();
@@ -50,21 +51,21 @@ class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
         $this->itDoesntReturnCanonicalUrlOnCategory();
     }
 
-    private function itReturnsCanonicalUrl()
+    protected function itReturnsCanonicalUrl(): void
     {
         $this->urlBuilderStub->method('getUrl')->willReturn('home');
 
         $this->assertEquals('home', $this->canonicalUrl->getCanonicalUrlForOtherPages());
     }
 
-    private function itStripGetParamsFromCanonical()
+    protected function itStripGetParamsFromCanonical(): void
     {
         $this->urlBuilderStub->method('getUrl')->willReturn('home?a=b&test=true');
 
         $this->assertEquals('home', $this->canonicalUrl->getCanonicalUrlForOtherPages());
     }
 
-    private function itRemovesSlashFromCanonicalUrl()
+    protected function itRemovesSlashFromCanonicalUrl(): void
     {
         $this->urlBuilderStub->method('getUrl')->willReturn('home/');
 
@@ -75,7 +76,7 @@ class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals('home', $this->canonicalUrl->getCanonicalUrlForOtherPages());
     }
 
-    private function itDoesntReturnCanonicalUrlOnCategory()
+    protected function itDoesntReturnCanonicalUrlOnCategory(): void
     {
         $this->urlBuilderStub->method('getUrl')->willReturn('home');
         $this->requestStub->method('getFullActionName')->willReturn('catalog_category_view');
@@ -83,12 +84,10 @@ class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
         $this->assertEquals(null, $this->canonicalUrl->getCanonicalUrlForOtherPages());
     }
 
-    /**
-     * @magentoAppArea frontend
-     * @magentoAppIsolation enabled
-     * @magentoDbIsolation enabled
-     * @magentoConfigFixture default/seo/canonical/canonical_tag_enabled 0
-     */
+    #[AppArea('frontend')]
+    #[AppIsolation(true)]
+    #[DbIsolation(true)]
+    #[Config('seo/canonical/canonical_tag_enabled', 0, 'store', 'default')]
     public function testItDontReturnsCanonicalUrl(): void
     {
         $this->urlBuilderStub->method('getUrl')->willReturn('home');
@@ -96,7 +95,7 @@ class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
     }
 
     #[AppArea('frontend')]
-    #[Config('seo/canonical/canonical_tag_enabled', 1)]
+    #[Config('seo/canonical/canonical_tag_enabled', 1, 'store', 'default')]
     #[Config('seo/canonical/remove_trailing_slash', 1)]
     public function testItRemovesTrailingSlashFromHomepageWithStorePathWhenEnabled(): void
     {
@@ -105,7 +104,7 @@ class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
     }
 
     #[AppArea('frontend')]
-    #[Config('seo/canonical/canonical_tag_enabled', 1)]
+    #[Config('seo/canonical/canonical_tag_enabled', 1, 'store', 'default')]
     #[Config('seo/canonical/remove_trailing_slash', 0)]
     public function testItPreservesTrailingSlashOnHomepageWhenDisabled(): void
     {
@@ -114,7 +113,7 @@ class CanonicalUrlTest extends \PHPUnit\Framework\TestCase
     }
 
     #[AppArea('frontend')]
-    #[Config('seo/canonical/canonical_tag_enabled', 1)]
+    #[Config('seo/canonical/canonical_tag_enabled', 1, 'store', 'default')]
     public function testItDoesNotReturnCanonicalUrlOnNoRoutePage(): void
     {
         $this->urlBuilderStub->method('getUrl')->willReturn('https://example.com/cms/noroute/index');
